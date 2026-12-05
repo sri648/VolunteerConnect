@@ -1,0 +1,11 @@
+]{% extends "roster/base.html" %}
+{% block body %}
+<main style="grid-template-columns:1fr;max-width:420px;margin-top:10vh">
+<div class="panel"><h1 style="margin-bottom:4px">VolunteerConnect</h1><p style="color:#5f6b80;margin-top:0">Live Shift Planner. Sign in to see open shifts.</p>
+{% if form.errors %}<p class="err">Username or password is wrong.</p>{% endif %}
+<form method="post">{% csrf_token %}
+<label for="id_username">Username</label>{{ form.username }}
+<label for="id_password">Password</label>{{ form.password }}
+<p><button class="btn" type="submit">Sign in</button></p></form>
+<p style="font-size:.85rem;color:#5f6b80">Demo accounts after <code>manage.py seed</code>: asha, olivia, zara, admin (password demo12345).</p></div></main>
+{% endblock %}

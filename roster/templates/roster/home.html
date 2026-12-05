@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VolunteerConnect – Live Shift Planner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0a3d7a;--ink2:#145299;--paper:#eef6fc;--card:#fff;--vest:#38bdf8;--ok:#2e7d5b;--warn:#d98e04;--bad:#c2412d;--mute:#5f6b80;--line:#d6e5f3}
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 "Instrument Sans",system-ui,sans-serif;display:grid;grid-template-columns:240px 1fr}
+h1,h2,h3{font-family:"Bricolage Grotesque",system-ui,sans-serif;margin:0;line-height:1.15}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--vest);outline-offset:2px}
+aside{background:var(--ink);color:#fff;padding:20px 14px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh}
+.logo{display:flex;gap:10px;align-items:center;padding:0 8px 18px;font-family:"Bricolage Grotesque";font-weight:800;font-size:1.1rem;line-height:1.1}
+.logo i{width:34px;height:34px;border-radius:9px;background:var(--vest);color:var(--ink);display:grid;place-items:center;font-style:normal;font-weight:800}
+.nav{background:none;border:0;color:#c9d1e3;text-align:left;padding:10px 12px;border-radius:8px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;font-weight:500}
+.nav:hover{background:var(--ink2);color:#fff}.nav.on{background:var(--vest);color:var(--ink);font-weight:600}
+.nav .n{background:var(--bad);color:#fff;border-radius:99px;font-size:.75rem;padding:0 7px;font-weight:600}
+.spacer{flex:1}
+.me{display:flex;gap:10px;align-items:center;padding:10px 8px;border-top:1px solid #ffffff22}
+.av{width:36px;height:36px;border-radius:50%;background:var(--vest);color:var(--ink);display:grid;place-items:center;font-weight:700;text-transform:uppercase}
+.me small{color:#9fb0cf;display:block;text-transform:capitalize}
+.me a,.me button{color:#c9d1e3;background:none;border:0;cursor:pointer;font-size:.85rem;padding:0;text-decoration:underline}
+section.app{min-width:0;display:flex;flex-direction:column}
+.top{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:16px 28px;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.top h2{font-size:1.4rem;flex:1;min-width:140px}
+.top input,.top select{padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:#fff}
+#status{display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:99px;font-size:.85rem;background:#e8f3ee;color:var(--ok);font-weight:600}
+#status::before{content:"";width:9px;height:9px;border-radius:50%;background:currentColor;animation:pulse 1.6s infinite}
+#status.stale{background:#f8e5e1;color:var(--bad)}#status.stale::before{animation:none}
+@keyframes pulse{50%{opacity:.25}}
+.btn{background:var(--ink);color:#fff;border:0;border-radius:8px;padding:9px 16px;cursor:pointer;font-weight:600;transition:transform .08s}
+.btn:active{transform:scale(.97)}.btn.alt{background:var(--vest);color:var(--ink)}.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--ink)}
+.btn.sm{padding:5px 10px;font-size:.85rem}.btn:disabled{opacity:.45;cursor:not-allowed}
+main{padding:24px 28px 60px;max-width:1200px;width:100%}
+.notice{background:#fdf3d0;border:1px solid #ecd36f;padding:12px 16px;border-radius:10px;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:10px}
+.card.flash{animation:fl 1.4s}@keyframes fl{from{box-shadow:0 0 0 3px var(--vest);background:#e8f6fe}}
+.chip{display:inline-block;font-size:.78rem;font-weight:600;padding:2px 10px;border-radius:99px;background:#e1edf8;color:var(--ink)}
+.chip.ok{background:#e8f3ee;color:var(--ok)}.chip.bad{background:#f8e5e1;color:var(--bad)}.chip.wl{background:#fdf3d0;color:#7a5d00}
+.meta{color:var(--mute);font-size:.9rem}
+.bar{height:10px;background:#e1edf8;border-radius:99px;overflow:hidden}.bar>b{display:block;height:100%;border-radius:99px;transition:width .5s}
+.between{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:20px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.stat b{font:800 2rem "Bricolage Grotesque";display:block}.stat span{color:var(--mute);font-size:.9rem}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:middle}th{font-size:.85rem;color:var(--mute);font-weight:600;background:#f4f9fe}
+.step{display:inline-flex;align-items:center;gap:6px}.step button{width:28px;height:28px;border-radius:7px;border:1px solid var(--ink);background:#fff;cursor:pointer;font-weight:700}
+.empty{color:var(--mute);padding:36px;text-align:center;border:2px dashed var(--line);border-radius:14px;background:#f4f9fe}
+.list{display:flex;flex-direction:column;gap:10px}
+dialog{border:0;border-radius:16px;padding:24px;width:min(440px,92vw);box-shadow:0 20px 60px #0004}
+dialog::backdrop{background:#0a3d7a88}
+dialog label{display:block;font-size:.85rem;color:var(--mute);margin:10px 0 3px}
+dialog input,dialog select,textarea{width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:#fff}
+#toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:12px 20px;border-radius:10px;opacity:0;pointer-events:none;transition:.25s;z-index:20}
+#toast.show{opacity:1;transform:translate(-50%,0)}#toast.bad{background:var(--bad)}#toast.good{background:var(--ok)}
+@media(max-width:860px){body{grid-template-columns:1fr}aside{position:static;height:auto;flex-direction:row;overflow-x:auto;padding:10px}.logo,.me,.spacer{display:none}.top{padding:12px 16px}main{padding:16px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+[data-theme=dark]{--paper:#0e1422;--card:#161e30;--line:#27324a;--mute:#9aa7c2;--ink:#e8ecf5;--ink2:#22304f}
+[data-theme=dark] aside{background:#0a0f1c}
+[data-theme=dark] .nav.on,[data-theme=dark] .logo i,[data-theme=dark] .av{color:#14213d}
+[data-theme=dark] .top{background:#161e30}
+[data-theme=dark] .top input,[data-theme=dark] .top select,[data-theme=dark] dialog input,[data-theme=dark] dialog select,[data-theme=dark] textarea{background:#0e1422;color:#e8ecf5;border-color:#27324a}
+[data-theme=dark] .btn{background:#f2c230;color:#14213d}
+[data-theme=dark] .btn.alt{background:#f2c230;color:#14213d}
+[data-theme=dark] .btn.ghost{background:transparent;color:#e8ecf5;border:1px solid #9aa7c2}
+[data-theme=dark] .chip{background:#22304f;color:#e8ecf5}
+[data-theme=dark] .chip.ok{background:#12372b;color:#6fd3a6}
+[data-theme=dark] .chip.bad{background:#40201b;color:#f19a8c}
+[data-theme=dark] .chip.wl{background:#3d3210;color:#f2c230}
+[data-theme=dark] .bar{background:#22304f}
+[data-theme=dark] th{background:#1b2540}
+[data-theme=dark] .empty{background:#121a2c}
+[data-theme=dark] .notice{background:#3d3210;border-color:#6b5a1c}
+[data-theme=dark] dialog{background:#161e30;color:#e8ecf5}
+[data-theme=dark] .step button{background:#161e30;color:#e8ecf5;border-color:#9aa7c2}
+[data-theme=dark] #status{background:#12372b;color:#6fd3a6}
+[data-theme=dark] #status.stale{background:#40201b;color:#f19a8c}
+[data-theme=dark] #toast{background:#27324a;color:#fff}
+[data-theme=dark] .card.flash{animation:fld 1.4s}
+@keyframes fld{from{box-shadow:0 0 0 3px #f2c230;background:#2a2a14}}
+</style><script>document.documentElement.dataset.theme=localStorage.getItem("vc-theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")</script></head><body>
+<aside>
+ <div class="logo"><i>V</i><span>Volunteer<br>Connect</span></div>
+ <button class="nav on" data-v="shifts">Open shifts</button>
+ <button class="nav" data-v="mine">My schedule</button>
+ <button class="nav" data-v="dash" data-r="org lead">Coordinator dashboard</button>
+ <button class="nav" data-v="approvals" data-r="lead">Approvals <span class="n" id="pcount" hidden></span></button>
+ <button class="nav" data-v="ann">Announcements</button>
+ {% if role == "organizer" or role == "admin" %}<a class="nav" href="{% url 'audit' %}" style="text-decoration:none">Audit log</a>{% endif %}
+ <button class="nav" id="themeBtn" type="button">Dark mode</button>
+ <div class="spacer"></div>
+ <div class="me"><div class="av">{{ user.username|slice:":1" }}</div><div><b>{{ user.username }}</b><small>{{ role|default:"no role" }}</small>
+ <form method="post" action="{% url 'logout' %}" style="margin:0">{% csrf_token %}<button type="submit">Sign out</button></form></div></div>
+</aside>
+<section class="app">
+ <div class="top"><h2 id="title">Open shifts</h2>
+  <input id="q" placeholder="Search event or role" aria-label="Search"><select id="zone" aria-label="Zone"><option value="">All zones</option></select>
+  <span id="status" role="status">Connecting…</span>
+  <button class="btn alt" id="openPub" hidden>+ Publish shift</button></div>
+ <main><div id="notice" class="notice" hidden></div><div id="view"></div></main>
+</section>
+<dialog id="dlg"><h3>Publish a shift</h3>
+ <label>Event</label><select id="nEvent"></select><label>Zone</label><select id="nZone"></select>
+ <label>Role needed</label><input id="nRole" value="Helper"><label>Start</label><input id="nStart" type="datetime-local">
+ <label>End</label><input id="nEnd" type="datetime-local"><label>Capacity</label><input id="nCap" type="number" min="1" value="2">
+ <div class="between" style="margin-top:18px"><button class="btn ghost" id="cancelPub">Cancel</button><button class="btn alt" id="publish">Publish shift</button></div></dialog>
+<div id="toast" role="alert"></div>
+<script>
+const ROLE="{{ role|default:'' }}";
+const CAN_SIGN=ROLE==="volunteer"||ROLE==="admin", IS_ORG=ROLE==="organizer"||ROLE==="admin", IS_LEAD=ROLE==="zonelead"||ROLE==="admin";
+const TITLES={shifts:"Open shifts",mine:"My schedule",dash:"Coordinator dashboard",approvals:"Approvals",ann:"Announcements"};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const when=(a,b)=>{const o={weekday:"short",day:"numeric",month:"short"},t={hour:"2-digit",minute:"2-digit"},A=new Date(a),B=new Date(b);
+  return A.toLocaleDateString([],o)+", "+A.toLocaleTimeString([],t)+" – "+B.toLocaleTimeString([],t)};
+const csrf=()=>document.cookie.split("; ").find(c=>c.startsWith("csrftoken="))?.split("=")[1]||"";
+let D=null,view="shifts",lastOk=null,prev={},ready=false;
+document.querySelectorAll(".nav[data-r]").forEach(n=>{const r=n.dataset.r.split(" ");if(!((r.includes("org")&&IS_ORG)||(r.includes("lead")&&IS_LEAD)))n.style.display="none"});
+$("#openPub").hidden=!IS_ORG;
+function toast(m,k){const t=$("#toast");t.textContent=m;t.className="show "+(k||"");clearTimeout(toast.h);toast.h=setTimeout(()=>t.className="",3200)}
+async function post(url,body){
+  try{const r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json","X-CSRFToken":csrf()},body:JSON.stringify(body)});
+    const d=await r.json();toast(d.ok?"Done":d.error,d.ok?"good":"bad");refresh();return d}
+  catch(e){toast("Could not reach the server. Try again when you are back online.","bad")}}
+const pct=s=>Math.min(100,Math.round(100*s.filled/s.capacity));
+const tone=s=>s.filled>=s.capacity?"var(--bad)":pct(s)>=70?"var(--warn)":"var(--ok)";
+function bar(s){return `<div class="bar" aria-hidden="true"><b style="width:${pct(s)}%;background:${tone(s)}"></b></div>`}
+function action(s){const st=s.mine&&s.mine.status,full=s.filled>=s.capacity;
+  if(!CAN_SIGN)return"";
+  if(st==="confirmed")return `<button class="btn ghost sm" data-w="${s.mine.id}">Withdraw</button>`;
+  if(st==="waitlisted")return `<span class="chip wl">Waitlisted</span>`;
+  return `<button class="btn alt sm" data-s="${s.id}" ${full?"disabled":""}>${full?"Full":"Sign up"}</button>`}
+function card(s){const open=s.capacity-s.filled,full=open<=0,ch=prev[s.id]!==undefined&&prev[s.id]!==s.filled+"/"+s.capacity;
+  return `<article class="card ${ch?"flash":""}"><div class="between"><h3>${esc(s.role)}</h3><span class="chip">${esc(s.zone)}</span></div>
+  <div class="meta">${esc(s.event)}<br>${when(s.start,s.end)}</div>${bar(s)}
+  <div class="between"><span class="chip ${full?"bad":"ok"}">${full?"No seats left":open+" of "+s.capacity+" seats open"}</span>${action(s)}</div></article>`}
+const empty=t=>`<div class="empty">${t}</div>`;
+function vShifts(){return D.shifts.length?`<div class="grid">${D.shifts.map(card).join("")}</div>`:empty("No shifts match. Clear the search or zone filter, or ask an organizer to publish one.")}
+function vMine(){const m=D.shifts.filter(s=>s.mine);return m.length?`<div class="grid">${m.map(card).join("")}</div>`:empty("You have no shifts yet. Open the Open shifts tab and press Sign up.")}
+function vDash(){const sh=D.shifts,cap=sh.reduce((a,s)=>a+s.capacity,0),fil=sh.reduce((a,s)=>a+s.filled,0);
+  const st=`<div class="stats"><div class="stat"><b>${sh.length}</b><span>Shifts</span></div><div class="stat"><b>${fil}</b><span>Seats filled</span></div><div class="stat"><b>${cap-fil}</b><span>Seats open</span></div><div class="stat"><b>${cap?Math.round(100*fil/cap):0}%</b><span>Fill rate</span></div></div>`;
+  if(!sh.length)return st+empty("No shifts to show yet.");
+  return st+`<table><tr><th>Shift</th><th>When</th><th style="width:22%">Filled</th><th>Capacity</th></tr>`+sh.map(s=>`<tr><td><b>${esc(s.role)}</b><br><span class="meta">${esc(s.event)} · ${esc(s.zone)}</span></td><td class="meta">${when(s.start,s.end)}</td>
+  <td>${bar(s)}<span class="meta">${s.filled} of ${s.capacity}</span></td><td>${IS_ORG?`<span class="step"><button data-cm="${s.id}" data-cap="${s.capacity}" aria-label="Decrease capacity">−</button><b>${s.capacity}</b><button data-cp="${s.id}" data-cap="${s.capacity}" aria-label="Increase capacity">+</button></span>`:s.capacity}</td></tr>`).join("")+`</table>`}
+function vApprovals(){return D.pending.length?`<div class="list">${D.pending.map(p=>`<div class="card between" style="flex-direction:row"><div><b>${esc(p.name)}</b><br><span class="meta">Zone: ${esc(p.zone)}</span></div><button class="btn alt sm" data-a="${p.id}">Approve</button></div>`).join("")}</div>`:empty("No one is waiting for approval.")}
+function vAnn(){const c=IS_ORG?`<div class="card" style="margin-bottom:16px"><h3>Send announcement</h3><textarea id="aMsg" rows="2" maxlength="240" placeholder="Example: Entry desk moved to 1 PM"></textarea><div><button class="btn alt" id="announce">Send announcement</button></div></div>`:"";
+  return c+(D.announcements.length?`<div class="list">${D.announcements.map(a=>`<div class="card"><span class="meta">${new Date(a.at).toLocaleString()}</span>${esc(a.message)}</div>`).join("")}</div>`:empty("No announcements yet."))}
+const VIEWS={shifts:vShifts,mine:vMine,dash:vDash,approvals:vApprovals,ann:vAnn};
+function render(){if(!D)return;
+  const n=$("#notice");
+  if(!D.role){n.hidden=false;n.textContent="Your account has no role yet. Ask an administrator to set one."}
+  else if(!D.approved&&D.role==="volunteer"){n.hidden=false;n.textContent="Your role is waiting for zone lead approval. You can browse shifts but not sign up yet."}
+  else n.hidden=true;
+  const keep=document.activeElement&&document.activeElement.id==="aMsg"?$("#aMsg").value:null;
+  $("#view").innerHTML=VIEWS[view]();
+  if(keep!==null&&$("#aMsg")){$("#aMsg").value=keep;$("#aMsg").focus()}
+  const pc=$("#pcount");pc.hidden=!D.pending.length;pc.textContent=D.pending.length;
+  prev={};D.shifts.forEach(s=>prev[s.id]=s.filled+"/"+s.capacity)}
+async function refresh(){
+  const p=new URLSearchParams({q:$("#q").value,zone:$("#zone").value}),st=$("#status");
+  try{const r=await fetch("/api/state/?"+p);if(!r.ok||r.redirected)throw 0;D=await r.json();
+    if(!ready){const zs=D.zones.map(z=>`<option value="${z.id}">${esc(z.name)}</option>`).join("");
+      $("#zone").innerHTML='<option value="">All zones</option>'+zs;$("#nZone").innerHTML=zs;
+      $("#nEvent").innerHTML=D.events.map(e=>`<option value="${e.id}">${esc(e.title)}</option>`).join("");ready=true}
+    render();lastOk=new Date();st.className="";st.textContent="Live · updated "+lastOk.toLocaleTimeString()}
+  catch(e){st.className="stale";st.textContent="Disconnected · showing data from "+(lastOk?lastOk.toLocaleTimeString():"never")}}
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.v){view=b.dataset.v;document.querySelectorAll(".nav").forEach(n=>n.classList.toggle("on",n===b));$("#title").textContent=TITLES[view];render();return}
+  if(b.dataset.s)post("/api/signup/",{shift:b.dataset.s});
+  if(b.dataset.w&&confirm("Withdraw from this shift?"))post("/api/withdraw/",{signup:b.dataset.w});
+  if(b.dataset.a)post("/api/approve/",{profile:b.dataset.a});
+  if(b.dataset.cm)post("/api/capacity/",{shift:b.dataset.cm,capacity:Math.max(1,+b.dataset.cap-1)});
+  if(b.dataset.cp)post("/api/capacity/",{shift:b.dataset.cp,capacity:+b.dataset.cap+1});
+  if(b.id==="announce"){post("/api/announce/",{message:$("#aMsg").value});$("#aMsg").value=""}});
+$("#openPub").onclick=()=>$("#dlg").showModal();
+$("#cancelPub").onclick=()=>$("#dlg").close();
+$("#publish").onclick=async()=>{const d=await post("/api/shift/",{event:$("#nEvent").value,zone:$("#nZone").value,role:$("#nRole").value,start:$("#nStart").value,end:$("#nEnd").value,capacity:$("#nCap").value});if(d&&d.ok)$("#dlg").close()};
+let t;$("#q").oninput=()=>{clearTimeout(t);t=setTimeout(refresh,250)};$("#zone").onchange=refresh;
+refresh();setInterval(refresh,3000);
+const tb=document.getElementById("themeBtn");
+function setTheme(m){document.documentElement.dataset.theme=m;try{localStorage.setItem("vc-theme",m)}catch(e){}tb.textContent=m==="dark"?"Light mode":"Dark mode"}
+tb.onclick=()=>setTheme(document.documentElement.dataset.theme==="dark"?"light":"dark");
+tb.textContent=document.documentElement.dataset.theme==="dark"?"Light mode":"Dark mode";</script></body></html>

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VolunteerConnect – Live Shift Planner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0a3d7a;--paper:#eef6fc;--card:#fff;--vest:#38bdf8;--ok:#2e7d5b;--bad:#c2412d;--mute:#5f6b80;--line:#d6e5f3}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 "Instrument Sans",system-ui,sans-serif}
+h1,h2,h3{font-family:"Bricolage Grotesque",system-ui,sans-serif;margin:0;line-height:1.15}
+header{background:var(--ink);color:#fff;padding:14px 24px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header h1{font-size:1.25rem;flex:1}header a,header button.link{color:#fff;background:none;border:0;font:inherit;cursor:pointer;text-decoration:underline}
+main{max-width:1180px;margin:0 auto;padding:24px;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px}
+@media(max-width:860px){main{grid-template-columns:1fr}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+.panel h2{font-size:1.05rem;margin-bottom:10px}
+button,input,select{font:inherit}
+.btn{background:var(--ink);color:#fff;border:0;border-radius:6px;padding:8px 14px;cursor:pointer;font-weight:600}
+.btn.alt{background:var(--vest);color:var(--ink)}.btn.ghost{background:none;color:var(--ink);border:1px solid var(--ink)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--vest);outline-offset:2px}
+input,select{padding:8px;border:1px solid var(--line);border-radius:6px;width:100%;background:#fff}
+label{font-size:.85rem;color:var(--mute);display:block;margin:8px 0 2px}
+#status{padding:4px 12px;border-radius:99px;font-size:.85rem;background:#ffffff22}
+#status.stale{background:var(--bad)}#status.live{background:var(--ok)}
+.empty{color:var(--mute);padding:24px;text-align:center;border:1px dashed var(--line);border-radius:10px}
+table{width:100%;border-collapse:collapse;font-size:.92rem}td,th{text-align:left;padding:6px;border-bottom:1px solid var(--line)}
+.err{color:var(--bad)}
+</style></head><body>{% block body %}{% endblock %}</body></html>
