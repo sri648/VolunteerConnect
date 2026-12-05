@@ -19,4 +19,4 @@ Open http://127.0.0.1:8000 as asha in one browser and as olivia in a private win
 - Live updates: polling every 3 seconds. The banner shows the last successful update and turns red when a poll fails.
 - Capacity cut rule: latest confirmed signups move to waitlisted, history is kept, audit rows and an announcement are written.
 - Permissions: Volunteer (own signups), Organizer (shifts, capacity, announcements, audit log), Zone Lead (approve volunteers in own zone), Admin (all).
-- AI assistance was used and is disclosed in the report.
+  
